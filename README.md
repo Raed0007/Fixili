@@ -8,7 +8,7 @@ A bilingual college demo for finding, offering and booking home services. The in
 2. Open **index.html** in Chrome or Edge. Allow local browser storage.
 3. Choose **Log in** → **Client** under Quick demo login. Use the profile menu to log out and switch roles.
 
-The separate **Fixili.html** download contains the same demo with assets embedded. Download it and open it directly in a browser. It is independent of the editable files.
+The separate standalone **index.html** download contains the same demo with assets embedded. Download it and open it directly in a browser. It is independent of the editable files.
 
 ## Show it on a phone
 
@@ -43,9 +43,13 @@ The names and numbers are fictional examples. Do not call them. Use invented inf
 1. Show FR and EN, then log in as Client Test 1. Search for Tunis, try a rating filter, save a card and browse its photos. Select a rating to read reviews.
 2. Reset the filters. Enter Swipe Mode. Drag left to skip or use X. Restart the deck by exiting and reopening. On Mohamed's card, drag right or click the heart. The left and right arrow keys also work. The heart in normal browsing saves an offer.
 3. Describe a leaking tap, try Use my location, choose a date and time, and submit. The request is Pending.
-4. Log out through the initials menu. Quick login as Technician opens Mohamed. Accept the job in Requests. Try Offer a service with comma-separated cities, free-text availability, a price and one or more photos. Use the files in public/uploads for a quick example.
+4. Log out through the initials menu. Quick login as Technician opens Mohamed. Accept the job in Requests. Try Offer a service with comma-separated cities, free-text availability, optional prices and one or more photos. Use the files in public/uploads for a quick example.
 5. Return as Client Test 1. Open My requests, rate the accepted job and check the updated average. Submit a report through the profile menu.
 6. Switch to Admin to dismiss the report or ban the reported user. **Admin → initials → Reset demo** clears all local changes, including new accounts, photos and bans. The chosen language remains.
+
+## Managing several offers
+
+Select a suggestion or type your speciality directly into the same field at signup or on any offer. Custom specialities display a red NEW badge. Each offer can have a different speciality. Clients can search for its name or select it in Filters. Use Add another offer to publish again. A job, its price or both can be omitted. Missing prices appear as a request for a quote. Travel charges are separate. Removing an offer clears it from discovery and favorites while keeping existing requests and reviews. Changes are saved in this browser only.
 
 ## What works and what is simulated
 

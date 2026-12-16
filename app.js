@@ -52,8 +52,100 @@ const field = (key, type = "text", value = "", attrs = "") =>
   `<label>${t(key)}<input name="${key}" type="${type}" value="${esc(value)}" required ${attrs}></label>`;
 const area = (k) =>
   `<label>${t(k)}<textarea required maxlength="700" name="${k}"></textarea></label>`;
-const category = (v) =>
-  `<label>${t("service")}<select name="service">${options(Object.keys(services), v)}</select></label>`;
+const category = (v, customValue = "") =>
+  `<div class="speciality"><label for="specialty">${t("service")}</label>
+   <div class="picker"><input id="specialty" name="specialty" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="specialties" maxlength="60" required placeholder="${t("typeOrPick")}" value="${esc(v === "custom" ? customValue : v ? t(v) : "")}">
+   <button type="button" aria-label="${t("showList")}" tabindex="-1">${icon("chevron-down", 16)}</button></div>
+   <div id="specialties" role="listbox" hidden></div></div>`;
+
+// A typed value is valid even if the suggestions contain no match.
+function setupSpeciality() {
+  const input = $("#specialty", modal);
+  if (!input) return;
+  const list = $("#specialties", modal),
+    arrow = $(".picker button", modal);
+  const names = [
+    ...new Set([
+      ...Object.keys(services).map(t),
+      ...visibleOffers()
+        .filter((o) => o.service === "custom")
+        .map((o) => o.serviceText),
+    ]),
+  ];
+  let active = -1;
+  function close() {
+    active = -1;
+    list.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+  }
+  function show(query = "") {
+    close();
+    const matches = names.filter((n) =>
+      n.toLowerCase().includes(query.trim().toLowerCase()),
+    );
+    if (!matches.length) return;
+    list.innerHTML = matches
+      .map(
+        (n, i) =>
+          `<div role="option" id="choice-${i}" aria-selected="false">${esc(n)}</div>`,
+      )
+      .join("");
+    list.hidden = false;
+    list.scrollTop = 0;
+    input.setAttribute("aria-expanded", "true");
+  }
+  function choose(item) {
+    input.value = item.textContent;
+    close();
+  }
+  input.oninput = () => show(input.value);
+  input.onclick = () => show();
+  input.onblur = close;
+  arrow.onmousedown = list.onmousedown = (e) => e.preventDefault();
+  arrow.onclick = () => {
+    input.focus();
+    if (list.hidden) show();
+    else close();
+  };
+  list.onclick = (e) => {
+    if (e.target.matches("[role=option]")) choose(e.target);
+  };
+  input.onkeydown = (e) => {
+    if (e.key === "Escape" && !list.hidden) {
+      e.preventDefault();
+      close();
+      return;
+    }
+    if (e.key === "Enter" && active >= 0) {
+      e.preventDefault();
+      choose(list.children[active]);
+      return;
+    }
+    if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
+    e.preventDefault();
+    if (list.hidden) show();
+    const length = list.children.length;
+    if (active >= 0)
+      list.children[active].setAttribute("aria-selected", "false");
+    active =
+      e.key === "ArrowDown"
+        ? (active + 1) % length
+        : active <= 0
+          ? length - 1
+          : active - 1;
+    const item = list.children[active];
+    item.setAttribute("aria-selected", "true");
+    input.setAttribute("aria-activedescendant", item.id);
+    item.scrollIntoView({ block: "nearest" });
+  };
+}
+const serviceName = (o) =>
+  o.service === "custom" ? esc(o.serviceText || t("custom")) : t(o.service);
+const serviceMark = (o, size = 19) =>
+  o.service === "custom"
+    ? `<span class="new-badge">${t("newBadge")}</span>`
+    : icon(services[o.service], size);
 function notify(key) {
   clearTimeout(timer);
   $("#toast").textContent = t(key);
@@ -68,6 +160,7 @@ function popup(title, html, wide = "") {
   modal.innerHTML = `<div class="between"><h2>${title}</h2>${ib("close", "close", "x")}</div>${html}`;
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
+  setupSpeciality();
 }
 function form(title, id, html) {
   popup(
@@ -174,16 +267,33 @@ function readSearch() {
   const form = $("#search");
   if (form) Object.assign(filters, Object.fromEntries(new FormData(form)));
 }
+const visibleOffers = () =>
+  db.offers.filter((o) => !o.removed && !user(o.tech).banned);
+const serviceKey = (o) =>
+  o.service === "custom" ? "custom:" + o.serviceText.toLowerCase() : o.service;
+function customOptions() {
+  const labels = new Map(
+    visibleOffers()
+      .filter((o) => o.service === "custom")
+      .map((o) => [serviceKey(o), serviceName(o)]),
+  );
+  return [...labels]
+    .map(
+      ([key, label]) =>
+        `<option value="${esc(key)}" ${key === filters.service ? "selected" : ""}>${label}</option>`,
+    )
+    .join("");
+}
 function results() {
   let q = (filters.q || "").trim().toLowerCase();
-  return db.offers.filter(
+  return visibleOffers().filter(
     (o) =>
-      !user(o.tech).banned &&
-      (!filters.service || o.service === filters.service) &&
+      (!filters.service || serviceKey(o) === filters.service) &&
       (!filters.city || o.areas.includes(filters.city)) &&
       Number(stats(o.tech).avg.toFixed(1)) >= (filters.rating || 0) &&
       [
         ...strings[o.service],
+        o.serviceText || "",
         ...o.areas,
         user(o.tech).first + " " + user(o.tech).last,
         ...o.jobs.flatMap((j) => (j.key ? strings[j.key] : [j.title])),
@@ -194,11 +304,11 @@ function results() {
   );
 }
 function cities() {
-  return `<select aria-label="${t("area")}" name="city"><option value="">${t("city")}</option>${options([...new Set(db.offers.flatMap((o) => o.areas))].sort(), filters.city, false)}</select>`;
+  return `<select aria-label="${t("area")}" name="city"><option value="">${t("city")}</option>${options([...new Set(visibleOffers().flatMap((o) => o.areas))].sort(), filters.city, false)}</select>`;
 }
 function feed(saved = false) {
   let list = saved
-      ? db.offers.filter((o) => me.saved.includes(o.id) && !user(o.tech).banned)
+      ? visibleOffers().filter((o) => me.saved.includes(o.id))
       : results(),
     filtered = Object.values(filters).some(Boolean);
   main.innerHTML =
@@ -216,7 +326,7 @@ function filterDialog() {
   form(
     t("filter"),
     "filters",
-    `<label>${t("service")}<select name="service"><option value="">${t("all")}</option>${options(Object.keys(services), filters.service)}</select></label><label>${t("area")}${cities()}</label><label>${t("rating")}<select name="rating"><option value="">${t("any")}</option>${[3, 4, 4.5, 4.8, 5].map((n) => `<option value="${n}" ${n == filters.rating ? "selected" : ""}>★ ${n}+</option>`).join("")}</select></label>${submit("apply") + btn("clear", "clear", "", "link")}`,
+    `<label>${t("service")}<select name="service"><option value="">${t("all")}</option>${options(Object.keys(services), filters.service) + customOptions()}</select></label><label>${t("area")}${cities()}</label><label>${t("rating")}<select name="rating"><option value="">${t("any")}</option>${[3, 4, 4.5, 4.8, 5].map((n) => `<option value="${n}" ${n == filters.rating ? "selected" : ""}>★ ${n}+</option>`).join("")}</select></label>${submit("apply") + btn("clear", "clear", "", "link")}`,
   );
 }
 const grid = (list) =>
@@ -225,21 +335,26 @@ const experience = (o) =>
   o.years + " " + t(o.years === 1 ? "year" : "experience");
 const hours = (o) =>
   o.schedule ? t(o.schedule) + " · " + o.hours : esc(o.hours);
-const price = (o) => Math.min(...o.jobs.map((j) => j.price)) + " TND";
+const price = (o) => {
+  const prices = o.jobs.map((j) => j.price).filter((n) => Number.isFinite(n));
+  return prices.length
+    ? t("from") + " " + Math.min(...prices) + " TND"
+    : t("askPrice");
+};
 // The optional single-file build embeds a lookup table for offline images.
 const photoURL = (path) => window.fixiliPhotos?.[path] || path;
 function card(o) {
-  return `<article class="card"><div class="photo" data-id="${o.id}" data-index="0"><img src="${photoURL(o.photos[0])}" alt="${t(o.service)}">
+  return `<article class="card"><div class="photo" data-id="${o.id}" data-index="0"><img src="${photoURL(o.photos[0])}" alt="${serviceName(o)}">
 ${client() ? ib("saved", "save:" + o.id, "heart", me?.saved.includes(o.id) ? "liked" : "") : ""}
 ${o.photos.length > 1 ? ib("prev", "slide:-1", "chevron-left") + ib("next", "slide:1", "chevron-right") : ""}
 <div class="dots">${o.photos.map((_, i) => `<i class="${i ? "" : "lit"}"></i>`).join("")}</div></div>
-<div class="info"><div class="between"><b class="category">${icon(services[o.service], 16)}${t(o.service)}</b>${rating(o.tech)}</div>
+<div class="info"><div class="between"><b class="category">${serviceMark(o, 16)}${serviceName(o)}</b>${rating(o.tech)}</div>
 <h3>${name(user(o.tech))}</h3><div class="facts">
 <div>${icon("briefcase-business", 16)}${experience(o)}</div><div>${icon("map-pin", 16)}${esc(o.areas.join(", "))}</div><div>${icon("clock", 16)}${hours(o)}</div>
 </div><details open><summary>${t("prices")}${icon("chevron-down", 15)}</summary>
-${o.jobs.map((j) => `<div class="between"><span>${j.key ? t(j.key) : esc(j.title)}</span><strong>${j.price} TND</strong></div>`).join("")}
+${o.jobs.length ? o.jobs.map((j) => `<div class="between"><span>${j.key ? t(j.key) : j.title ? esc(j.title) : serviceName(o)}</span><strong>${Number.isFinite(j.price) ? j.price + " TND" : t("askPrice")}</strong></div>`).join("") : `<p class="quote-note">${t("noPrices")}</p>`}
 <div class="travel">${icon("truck", 16)} +${o.fee} TND ${t("beyond")} ${o.km} km</div></details>
-${client() ? btn("contact", "contact:" + o.id, "message-circle", "primary wide") : ""}</div></article>`;
+${client() ? btn("contact", "contact:" + o.id, "message-circle", "primary wide") : me?.role === "technician" && me.id === o.tech ? btn("deleteOffer", "deleteOffer:" + o.id, "trash-2", "danger wide") : ""}</div></article>`;
 }
 function slide(b, n) {
   let root = b.closest(".photo"),
@@ -259,9 +374,9 @@ function swipe() {
 ${
   o
     ? `<div class="track">${list.map((_, i) => `<i class="${i <= swipeIndex ? "lit" : ""}"></i>`).join("")}</div>
-<div class="stack"><article id="swipeCard"><img draggable="false" alt="${t(o.service)}" src="${photoURL(o.photos[0])}">
-<span class="stamp"></span><div class="overlay"><div class="between"><b>${icon(services[o.service])}${t(o.service)}</b>${rating(o.tech)}</div>
-<h1>${name(user(o.tech))}</h1><p>${icon("map-pin", 17)}${esc(o.areas.join(", "))}</p><p>${experience(o)} · ${t("from")} ${price(o)}</p></div></article></div>
+<div class="stack"><article id="swipeCard"><img draggable="false" alt="${serviceName(o)}" src="${photoURL(o.photos[0])}">
+<span class="stamp"></span><div class="overlay"><div class="between"><b>${serviceMark(o)}${serviceName(o)}</b>${rating(o.tech)}</div>
+<h1>${name(user(o.tech))}</h1><p>${icon("map-pin", 17)}${esc(o.areas.join(", "))}</p><p>${experience(o)} · ${price(o)}</p></div></article></div>
 <div class="choices">${ib("skip", "skip", "x") + ib("contact", "like", "heart")}</div><small>${t("drag")}</small>`
     : empty("done", btn("again", "swipe", "rotate-ccw", "primary"))
 }</section>`;
@@ -339,7 +454,7 @@ function requests() {
       .map((r) => {
         let o = offer(r.offer),
           u = user(client() ? o.tech : r.client);
-        return `<article class="box"><div class="between"><h3>${name(u)} · ${t(o.service)}</h3><b class="status ${r.status}">${t(r.status)}</b></div><p>${esc(r.problem)}</p>
+        return `<article class="box"><div class="between"><h3>${name(u)} · ${serviceName(o)}</h3><b class="status ${r.status}">${t(r.status)}</b></div><p>${esc(r.problem)}</p>
 <div class="facts"><div>${icon("map-pin")}${esc(r.address)}</div><div>${icon("calendar-days")}${r.date} · ${r.time}</div>${r.status === "accepted" ? `<div>${icon("phone")}+216 ${u.phone}</div>` : ""}</div>
 <div class="actions">${!client() && r.status === "pending" ? btn("accept", "accepted:" + r.id, "check", "primary") + btn("decline", "declined:" + r.id, "x", "outline") : client() && r.status === "accepted" ? (db.reviews.some((v) => v.request === r.id) ? t("rated") : btn("rate", "rate:" + r.id, "star", "primary")) : ""}</div></article>`;
       })
@@ -365,20 +480,20 @@ function reviews(id) {
   );
 }
 function technician() {
-  let rows = db.offers.filter((o) => o.tech === me.id);
+  let rows = visibleOffers().filter((o) => o.tech === me.id);
   main.innerHTML = `<section class="panel"><div class="between"><h1>${name(me)}</h1>${rating(me.id)}</div>
-${page === "reviews" ? `<h2>${t("reviews")}</h2>${reviews(me.id)}` : `<button data-do="offer" class="composer box"><b>${icon("plus", 25)}</b><div>${t("offer")}<small>${t("what")}</small></div>${icon("camera", 25)}</button><h2>${t("offers")}</h2>${rows.length ? grid(rows) : empty()}`}</section>`;
+${page === "reviews" ? `<h2>${t("reviews")}</h2>${reviews(me.id)}` : `<button data-do="offer" class="composer box"><b>${icon("plus", 25)}</b><div>${t(rows.length ? "moreOffer" : "offer")}<small>${t("what")}</small></div>${icon("camera", 25)}</button><h2>${t("offers")} (${rows.length})</h2>${rows.length ? grid(rows) : empty()}`}</section>`;
 }
 let photos = [];
 function job() {
-  return `<div class="job">${field("job") + field("price", "number", "", 'min="0" step="0.01"') + ib("remove", "remove", "x")}</div>`;
+  return `<div class="job"><label>${t("job")} <small>${t("optional")}</small><input name="job"></label><label>${t("price")} <small>${t("optional")}</small><input name="price" type="number" min="0" step="0.01"></label>${ib("remove", "remove", "x")}</div>`;
 }
 function compose() {
   photos = [];
   form(
     t("offer"),
     "offer",
-    `<div class="pair">${category(me.service) + field("years", "number", "", 'min="0" max="80"')}</div>${field("areas", "text", me.address, 'placeholder="Tunis, Ariana"') + field("avail", "text", "", 'placeholder="' + t("week") + ' 08:00–18:00"')}<strong>${t("prices")}</strong><div id="jobs">${job()}</div>${btn("add", "job", "plus", "link")}<div class="pair">${field("km", "number", 20, 'min="0"') + field("fee", "number", 10, 'min="0" step="0.01"')}</div>
+    `<div class="pair">${category(me.service, me.serviceText) + field("years", "number", "", 'min="0" max="80"')}</div>${field("areas", "text", me.address, 'placeholder="Tunis, Ariana"') + field("avail", "text", "", 'placeholder="' + t("week") + ' 08:00–18:00"')}<div class="between"><strong>${t("prices")}</strong><small>${t("optional")}</small></div><div id="jobs"></div>${btn("add", "job", "plus", "link")}<div class="pair">${field("km", "number", 20, 'min="0"') + field("fee", "number", 10, 'min="0" step="0.01"')}</div>
 <strong>${t("photos")}</strong><div id="preview"></div><label class="upload">${icon("camera")}${t("upload")}<input type="file" multiple accept="image/jpeg,image/png,image/webp"></label>${submit("publish", "plus")}`,
   );
   $("input[type=file]").onchange = upload;
@@ -541,8 +656,41 @@ function act(a, v, b) {
       $("#jobs").insertAdjacentHTML("beforeend", job());
       return;
     case "remove":
-      if ($$(".job").length > 1) b.closest(".job").remove();
+      b.closest(".job").remove();
       return;
+    case "deleteOffer": {
+      const target = offer(v);
+      if (!target || me?.role !== "technician" || target.tech !== me.id) return;
+      const label =
+        target.service === "custom" ? target.serviceText : t(target.service);
+      if (
+        !confirm(
+          label +
+            " · " +
+            target.areas.join(", ") +
+            "\n" +
+            t("confirmDeleteOffer"),
+        )
+      )
+        return;
+      // Retain only the fields needed by requests already sent.
+      if (db.requests.some((r) => r.offer === v)) {
+        const { id, tech, service, serviceText } = target;
+        db.offers[db.offers.indexOf(target)] = {
+          id,
+          tech,
+          service,
+          serviceText,
+          removed: true,
+        };
+      } else db.offers = db.offers.filter((o) => o.id !== v);
+      db.users.forEach((u) => {
+        if (u.saved) u.saved = u.saved.filter((id) => id !== v);
+      });
+      save();
+      notify("offerDeleted");
+      break;
+    }
     case "photo":
       photos.splice(+v, 1);
       return preview();
@@ -594,6 +742,15 @@ document.addEventListener("submit", (e) => {
     bad.focus();
     return fail(bad.validity.valueMissing ? "required" : "error");
   }
+  if (f.id === "technician" || f.id === "offer") {
+    d.specialty = d.specialty.replace(/\s+/g, " ");
+    d.service =
+      Object.keys(services).find((k) =>
+        strings[k].some(
+          (label) => label.toLowerCase() === d.specialty.toLowerCase(),
+        ),
+      ) || "custom";
+  }
   switch (f.id) {
     case "login":
     case "client":
@@ -606,6 +763,8 @@ document.addEventListener("submit", (e) => {
       if (u) return fail("duplicate");
       if (d.pwd.length < 4) return fail("min");
       u = { ...d, phone, id, role: f.id, saved: [] };
+      if (f.id === "technician" && d.service === "custom")
+        u.serviceText = d.specialty;
       db.users.push(u);
       return enter(u);
     }
@@ -630,19 +789,26 @@ document.addEventListener("submit", (e) => {
       notify("thanks");
       break;
     case "offer": {
+      if (me?.role !== "technician") return;
       if (!photos.length) return fail("badPhoto");
       let areas = d.areas
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
       if (!areas.length) return fail("required");
+      const prices = data.getAll("price");
       let jobs = data
         .getAll("job")
-        .map((title, i) => ({ title, price: Number(data.getAll("price")[i]) }));
+        .map((title, i) => ({
+          title: title.trim(),
+          price: prices[i] === "" ? null : Number(prices[i]),
+        }))
+        .filter((j) => j.title || Number.isFinite(j.price));
       db.offers.unshift({
         id,
         tech: me.id,
         service: d.service,
+        serviceText: d.service === "custom" ? d.specialty : "",
         years: +d.years,
         areas,
         hours: d.avail,

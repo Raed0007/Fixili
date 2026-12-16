@@ -1,4 +1,10 @@
 const strings = {
+  typeOrPick: [
+    "Select or type a speciality",
+    "Choisir ou saisir une spécialité",
+  ],
+  showList: ["Show specialities", "Afficher les spécialités"],
+  newBadge: ["NEW", "NEW"],
   home: ["Explore", "Explorer"],
   requests: ["My requests", "Mes demandes"],
   saved: ["Saved", "Favoris"],
@@ -113,6 +119,22 @@ const strings = {
   ],
   publish: ["Publish offer", "Publier"],
   remove: ["Remove", "Retirer"],
+  custom: ["Other speciality", "Autre spécialité"],
+  specialty: ["Enter your speciality", "Saisissez votre spécialité"],
+  optional: ["optional", "facultatif"],
+  askPrice: ["Ask for a quote", "Prix sur demande"],
+  noPrices: [
+    "No usual prices listed. Contact the technician for a quote.",
+    "Aucun tarif habituel indiqué. Contactez le technicien pour un devis.",
+  ],
+  deleteOffer: ["Remove this offer", "Supprimer cette offre"],
+  confirmDeleteOffer: [
+    "Remove this offer? Existing requests and reviews will be kept.",
+    "Supprimer cette offre ? Les demandes et avis existants seront conservés.",
+  ],
+  moreOffer: ["Add another offer", "Ajouter une autre offre"],
+  example: ["e.g. Air conditioning repair", "Ex. Réparation de climatiseurs"],
+  offerDeleted: ["Offer removed", "Offre supprimée"],
   posted: ["Offer published", "Offre publiée"],
   storage: [
     "Browser storage is full. Try fewer photos.",

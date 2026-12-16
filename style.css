@@ -679,9 +679,40 @@ textarea {
   align-items: end;
   margin-bottom: 7px;
 }
-.job:only-child button {
-  visibility: hidden;
+.custom-service[hidden],
+#jobs:empty {
+  display: none;
 }
+.custom-service {
+  grid-column: 1/-1;
+  order: 1;
+}
+.category,
+.overlay b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rating {
+  flex-shrink: 0;
+}
+.quote-note {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.job {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+}
+.job label {
+  gap: 3px;
+}
+.job small {
+  font-weight: 500;
+}
+#offer select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+
 .link {
   min-height: 26px;
 }
@@ -1375,4 +1406,59 @@ textarea {
 }
 .photo button:focus-visible {
   opacity: 1;
+}
+.speciality {
+  min-width: 0;
+  position: relative;
+  display: grid;
+  gap: 7px;
+}
+.picker {
+  position: relative;
+  display: flex;
+}
+.picker input {
+  padding-right: 34px;
+}
+.picker button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  padding: 0 10px;
+}
+#specialties {
+  position: absolute;
+  top: calc(100% + 4px);
+  z-index: 4;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 30px #112b4d22;
+  max-height: min(210px, 32dvh);
+  overflow: auto;
+  width: 100%;
+  padding: 5px;
+}
+#specialties [role="option"] {
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+#specialties [role="option"]:hover,
+#specialties [aria-selected="true"] {
+  background: var(--mint);
+  color: var(--green);
+}
+.new-badge {
+  background: #d51c36;
+  color: white;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  font-size: 10px;
+  line-height: 1;
+  padding: 5px 6px;
+  border-radius: 5px;
+  flex: none;
 }
