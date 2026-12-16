@@ -1,0 +1,101 @@
+// All fixtures are fictional. The same password keeps classroom sign-in quick.
+function seed() {
+  const users = [
+    ["t1", "Mohamed", "Ben Salah", "24123001", "Tunis", "plumber"],
+    ["t2", "Aymen", "Jebali", "52123002", "Sousse", "electrician"],
+    ["t3", "Rim", "Mejri", "95123003", "Ariana", "cleaner"],
+    ["t4", "Walid", "Trabelsi", "44123004", "Sfax", "painter"],
+    ["c1", "Client", "Test 1", "20123005", "La Marsa, Tunis"],
+    ["c2", "Client", "Test 2", "55123006", "Sousse"],
+    ["a", "Fixili", "Admin", "99123007", "Tunis"],
+  ].map(([id, first, last, phone, address, service]) => ({
+    id,
+    first,
+    last,
+    phone,
+    address,
+    service,
+    role: service ? "technician" : id === "a" ? "admin" : "client",
+    pwd: "fixili",
+    saved: [],
+  }));
+  const offers = [
+    [
+      12,
+      ["Tunis", "La Marsa", "Ariana"],
+      "sat",
+      "08:00–18:00",
+      "leak",
+      35,
+      "tap",
+      50,
+      20,
+      10,
+    ],
+    [
+      8,
+      ["Sousse", "Monastir"],
+      "week",
+      "08:30–17:30",
+      "socket",
+      25,
+      "light",
+      40,
+      15,
+      8,
+    ],
+    [
+      6,
+      ["Ariana", "Tunis"],
+      "flex",
+      "09:00–17:00",
+      "clean",
+      45,
+      "deep",
+      90,
+      10,
+      5,
+    ],
+    [
+      15,
+      ["Sfax", "Mahdia"],
+      "sat",
+      "07:30–16:30",
+      "wall",
+      60,
+      "room",
+      180,
+      25,
+      15,
+    ],
+  ].map(([years, areas, schedule, hours, k, p, k2, p2, km, fee], i) => ({
+    id: "o" + i,
+    tech: users[i].id,
+    service: users[i].service,
+    years,
+    areas,
+    schedule,
+    hours,
+    km,
+    fee,
+    jobs: [
+      { key: k, price: p },
+      { key: k2, price: p2 },
+    ],
+    photos: ["pics", "work"].map((n) => "public/uploads/" + n + i + ".webp"),
+  }));
+  const reviews = [
+    [5, 5, 5, 4, 5],
+    [5, 4, 5, 4],
+    [5, 5, 5],
+    [5, 4, 5, 5],
+  ].flatMap((values, i) =>
+    values.map((value, j) => ({
+      tech: users[i].id,
+      client: j % 2 ? "c1" : "c2",
+      value,
+      key: "r" + (((i + j) % 6) + 1),
+    })),
+  );
+  return { users, offers, reviews, requests: [], reports: [], session: null };
+}
