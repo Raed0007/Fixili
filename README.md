@@ -24,7 +24,7 @@ On Windows you can also use `py -m http.server 8000`. On macOS or Linux use `pyt
 
 ## Test accounts
 
-All seven accounts use **fixili** as the password. Enter eight digits with or without +216. Quick login opens the first client, the plumber or the admin.
+All 73 accounts use **fixili** as the password. Enter eight digits with or without +216. Quick login opens the first client, the plumber or the admin.
 
 | Account | Role / service | Phone |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Select a suggestion or type your speciality directly into the same field at sign
 - Working locally — registration, phone login, language preference, filters, saved offers, carousels, swiping, offer creation, photo previews, request status changes, one rating per accepted request, written reviews, reports, dismissal, bans and reset.
 - Simulated — Use my location copies the profile address with a demo label. Prices and distance fees are informational. Availability is descriptive. Requests do not reserve time slots. User-entered content remains in its original language.
 - Local only — no server authentication, synchronization, payments, email, real maps or external APIs. Demo passwords are stored in plain text. Use test data only. Storage capacity varies by browser. Upload up to four JPG, PNG or WebP images per offer, each at most 8 MB before resizing.
-- Four services have initial offers. Other categories demonstrate empty states until a technician posts. The sample reviews are fixtures. The inbox starts empty.
+- Each of the seven built-in services has 10 technicians. V4 adds the new profiles to older saves without resetting them. Each technician has a distinct portrait. Some sample work photos are shared within a trade. The sample reviews are fixtures. The inbox starts empty.
 
 ## Source guide
 
@@ -69,10 +69,83 @@ Select a suggestion or type your speciality directly into the same field at sign
 | seed.js | Initial accounts, services, prices and reviews |
 | public/logo.webp | Supplied brand artwork |
 | public/tunis.webp | Generated Tunisian illustration |
-| public/uploads/ | Eight generated local sample photos |
+| public/uploads/ | Generated local sample photos |
 | public/icons.js | Lucide SVG paths |
 | public/font.woff2 | Manrope variable font |
 | public/*-license.txt | Font and icon licenses |
 
 Edit seed.js and reset the demo to see changed fixtures. Edit the separate source files for development. The single-file download is a snapshot.
 
+
+## Additional V4 demo logins
+
+Password for all accounts is **fixili**.
+
+| Name | Service | Phone |
+|---|---|---|
+| Karim Hammami | plumber | +216 27 701 000 |
+| Slim Mansour | plumber | +216 47 701 097 |
+| Fathi Kacem | plumber | +216 57 701 194 |
+| Aziz Mabrouk | plumber | +216 97 701 291 |
+| Hatem Gharbi | plumber | +216 27 701 388 |
+| Bilel Ayari | plumber | +216 47 701 485 |
+| Mahdi Cherif | plumber | +216 57 701 582 |
+| Riadh Abidi | plumber | +216 97 701 679 |
+| Yassine Ben Ali | plumber | +216 27 701 776 |
+| Oussama Dridi | electrician | +216 47 701 873 |
+| Sami Chaabane | electrician | +216 57 701 970 |
+| Firas Bouazizi | electrician | +216 97 702 067 |
+| Khalil Ben Salem | electrician | +216 27 702 164 |
+| Nizar Souissi | electrician | +216 47 702 261 |
+| Adel Brahmi | electrician | +216 57 702 358 |
+| Amine Bouslama | electrician | +216 97 702 455 |
+| Anis Chebbi | electrician | +216 27 702 552 |
+| Marwen Guesmi | electrician | +216 47 702 649 |
+| Hela Ben Amor | cleaner | +216 57 702 746 |
+| Ines Saidi | cleaner | +216 97 702 843 |
+| Sana Gharbi | cleaner | +216 27 702 940 |
+| Nour Toumi | cleaner | +216 47 703 037 |
+| Sarra Zidi | cleaner | +216 57 703 134 |
+| Olfa Jouini | cleaner | +216 97 703 231 |
+| Leila Khelifi | cleaner | +216 27 703 328 |
+| Hanen Hajri | cleaner | +216 47 703 425 |
+| Meriem Ben Ahmed | cleaner | +216 57 703 522 |
+| Ahmed Nasri | painter | +216 97 703 619 |
+| Lotfi Hamdi | painter | +216 27 703 716 |
+| Ilyes Mejri | painter | +216 47 703 813 |
+| Sofiene Belhaj | painter | +216 57 703 910 |
+| Rayen Jaziri | painter | +216 97 704 007 |
+| Hamza Rekik | painter | +216 27 704 104 |
+| Wassim Debbabi | painter | +216 47 704 201 |
+| Kais Haddad | painter | +216 57 704 298 |
+| Malek Chouchane | painter | +216 97 704 395 |
+| Houssem Karray | mechanic | +216 27 704 492 |
+| Nabil Jlassi | mechanic | +216 47 704 589 |
+| Foued Bouzid | mechanic | +216 57 704 686 |
+| Skander Mami | mechanic | +216 97 704 783 |
+| Ridha Ben Youssef | mechanic | +216 27 704 880 |
+| Seif Oueslati | mechanic | +216 47 704 977 |
+| Tarek Guizani | mechanic | +216 57 705 074 |
+| Moez Laabidi | mechanic | +216 97 705 171 |
+| Montassar Kefi | mechanic | +216 27 705 268 |
+| Ala Khemiri | mechanic | +216 47 705 365 |
+| Rami Gara | handyman | +216 57 705 462 |
+| Moncef Ben Romdhane | handyman | +216 97 705 559 |
+| Youssef Baccouche | handyman | +216 27 705 656 |
+| Hakim Amri | handyman | +216 47 705 753 |
+| Ali Sassi | handyman | +216 57 705 850 |
+| Hedi Zoghlami | handyman | +216 97 705 947 |
+| Ghazi Bouchoucha | handyman | +216 27 706 044 |
+| Saber Hajji | handyman | +216 47 706 141 |
+| Omar Mbarek | handyman | +216 57 706 238 |
+| Chokri Ben Said | handyman | +216 97 706 335 |
+| Emna Belkacem | babysitter | +216 27 706 432 |
+| Maissa Triki | babysitter | +216 47 706 529 |
+| Farah Helali | babysitter | +216 57 706 626 |
+| Rania Chatti | babysitter | +216 97 706 723 |
+| Amal Ben Aissa | babysitter | +216 27 706 820 |
+| Marwa Khalfallah | babysitter | +216 47 706 917 |
+| Yosra Ferchichi | babysitter | +216 57 707 014 |
+| Aya Kallel | babysitter | +216 97 707 111 |
+| Dorra Jebali | babysitter | +216 27 707 208 |
+| Chaima Hamza | babysitter | +216 47 707 305 |

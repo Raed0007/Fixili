@@ -197,4 +197,35 @@ const strings = {
   ],
   r5: ["Very careful work.", "Travail très soigné."],
   r6: ["Great communication throughout.", "Très bonne communication."],
+  oilChange: ["Oil change (labor)", "Vidange (main-d’œuvre)"],
+  brakes: ["Brake pad fitting", "Pose de plaquettes de frein"],
+  shelf: ["Shelf installation", "Pose d’une étagère"],
+  assembly: ["Furniture assembly", "Montage de meubles"],
+  hourCare: ["Childcare per hour", "Garde à l’heure"],
+  eveningCare: ["Evening care (3 h)", "Garde en soirée (3 h)"],
+  feedback0: [
+    "The sink is finally leak-free.",
+    "L’évier ne fuit plus du tout.",
+  ],
+  feedback1: [
+    "The new lights work perfectly.",
+    "Les nouveaux luminaires fonctionnent parfaitement.",
+  ],
+  feedback2: ["Even the oven looks new.", "Même le four est comme neuf."],
+  feedback3: [
+    "Very neat edges around the windows.",
+    "Les contours des fenêtres sont très soignés.",
+  ],
+  feedback4: [
+    "Explained the repair before starting.",
+    "La réparation m’a été expliquée avant les travaux.",
+  ],
+  feedback5: [
+    "The shelves are straight and sturdy.",
+    "Les étagères sont droites et solides.",
+  ],
+  feedback6: [
+    "My daughter loved story time.",
+    "Ma fille a adoré le moment de la lecture.",
+  ],
 };

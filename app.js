@@ -4,7 +4,7 @@ const $ = (s, p = document) => p.querySelector(s),
 const main = $("main"),
   modal = $("#modal"),
   storeKey = "fixili-v1";
-let db = JSON.parse(localStorage.getItem(storeKey)) || seed(),
+let db = expandCatalog(JSON.parse(localStorage.getItem(storeKey)) || seed()),
   me = db.users.find((u) => u.id === db.session && !u.banned);
 let lang = localStorage.getItem("fixili-lang") || "en",
   page = "home",
@@ -344,7 +344,7 @@ const price = (o) => {
 // The optional single-file build embeds a lookup table for offline images.
 const photoURL = (path) => window.fixiliPhotos?.[path] || path;
 function card(o) {
-  return `<article class="card"><div class="photo" data-id="${o.id}" data-index="0"><img src="${photoURL(o.photos[0])}" alt="${serviceName(o)}">
+  return `<article class="card"><div class="photo" data-id="${o.id}" data-index="0"><img loading="lazy" decoding="async" src="${photoURL(o.photos[0])}" alt="${serviceName(o)}">
 ${client() ? ib("saved", "save:" + o.id, "heart", me?.saved.includes(o.id) ? "liked" : "") : ""}
 ${o.photos.length > 1 ? ib("prev", "slide:-1", "chevron-left") + ib("next", "slide:1", "chevron-right") : ""}
 <div class="dots">${o.photos.map((_, i) => `<i class="${i ? "" : "lit"}"></i>`).join("")}</div></div>
@@ -373,7 +373,7 @@ function swipe() {
 <section class="deck"><h2>${icon("layers", 26)} ${t("swipe")}</h2>
 ${
   o
-    ? `<div class="track">${list.map((_, i) => `<i class="${i <= swipeIndex ? "lit" : ""}"></i>`).join("")}</div>
+    ? `<div class="track" style="gap:${list.length > 20 ? 1 : 6}px">${list.map((_, i) => `<i class="${i <= swipeIndex ? "lit" : ""}"></i>`).join("")}</div>
 <div class="stack"><article id="swipeCard"><img draggable="false" alt="${serviceName(o)}" src="${photoURL(o.photos[0])}">
 <span class="stamp"></span><div class="overlay"><div class="between"><b>${serviceMark(o)}${serviceName(o)}</b>${rating(o.tech)}</div>
 <h1>${name(user(o.tech))}</h1><p>${icon("map-pin", 17)}${esc(o.areas.join(", "))}</p><p>${experience(o)} · ${price(o)}</p></div></article></div>
